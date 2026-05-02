@@ -1,0 +1,1510 @@
+
+html_code = '''<!DOCTYPE html>
+<html lang="sw">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎨 Event Card Studio - Likind Digital Solution</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Playfair+Display:wght@400;700&family=Dancing+Script:wght@400;700&family=Poppins:wght@300;400;600;700&family=Bebas+Neue&family=Pacifico&family=Orbitron:wght@400;700&family=Cinzel:wght@400;700&family=Montserrat:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #6366f1;
+            --secondary: #ec4899;
+            --accent: #06b6d4;
+            --dark: #0f172a;
+            --light: #f8fafc;
+            --glass: rgba(255,255,255,0.1);
+        }
+        
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #312e81 100%);
+            min-height: 100vh;
+            color: #e2e8f0;
+            overflow-x: hidden;
+        }
+        
+        /* Animated background particles */
+        .particles {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+        
+        .particle {
+            position: absolute;
+            width: 4px; height: 4px;
+            background: rgba(99, 102, 241, 0.5);
+            border-radius: 50%;
+            animation: float 15s infinite;
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(100vh) rotate(0deg); opacity: 0; }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% { transform: translateY(-100vh) rotate(720deg); opacity: 0; }
+        }
+        
+        /* Header */
+        .header {
+            text-align: center;
+            padding: 40px 20px 20px;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .header h1 {
+            font-size: 3em;
+            font-weight: 800;
+            background: linear-gradient(135deg, #6366f1, #ec4899, #06b6d4);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-shadow: none;
+            margin-bottom: 10px;
+            animation: shimmer 3s infinite;
+        }
+        
+        @keyframes shimmer {
+            0%, 100% { filter: brightness(1); }
+            50% { filter: brightness(1.3); }
+        }
+        
+        .header p {
+            font-size: 1.1em;
+            color: #94a3b8;
+        }
+        
+        /* Main Layout */
+        .main-container {
+            display: grid;
+            grid-template-columns: 380px 1fr;
+            gap: 30px;
+            max-width: 1600px;
+            margin: 0 auto;
+            padding: 20px;
+            position: relative;
+            z-index: 1;
+        }
+        
+        /* Glassmorphism Panels */
+        .panel {
+            background: var(--glass);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 24px;
+            padding: 25px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+        }
+        
+        .panel-title {
+            font-size: 1.2em;
+            font-weight: 600;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #fff;
+        }
+        
+        .panel-title i {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        /* Form Controls */
+        .form-group {
+            margin-bottom: 18px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 0.9em;
+            color: #cbd5e1;
+            font-weight: 500;
+        }
+        
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px 16px;
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 12px;
+            color: #fff;
+            font-size: 0.95em;
+            font-family: 'Poppins', sans-serif;
+            transition: all 0.3s;
+        }
+        
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2);
+        }
+        
+        .form-group textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+        
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+        
+        /* Color Picker */
+        .color-picker-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .color-picker-group input[type="color"] {
+            width: 50px;
+            height: 40px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            padding: 2px;
+        }
+        
+        /* Range Slider */
+        input[type="range"] {
+            width: 100%;
+            height: 6px;
+            border-radius: 3px;
+            background: rgba(255,255,255,0.1);
+            outline: none;
+            -webkit-appearance: none;
+        }
+        
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            cursor: pointer;
+            box-shadow: 0 0 10px rgba(99, 102, 241, 0.5);
+        }
+        
+        /* Buttons */
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 12px;
+            font-family: 'Poppins', sans-serif;
+            font-weight: 600;
+            font-size: 0.95em;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            box-shadow: 0 4px 15px rgba(99, 102, 241, 0.4);
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 25px rgba(99, 102, 241, 0.6);
+        }
+        
+        .btn-success {
+            background: linear-gradient(135deg, #10b981, #06b6d4);
+            color: white;
+            box-shadow: 0 4px 15px rgba(16, 185, 129, 0.4);
+        }
+        
+        .btn-success:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 25px rgba(16, 185, 129, 0.6);
+        }
+        
+        .btn-outline {
+            background: transparent;
+            border: 2px solid rgba(255,255,255,0.2);
+            color: #fff;
+        }
+        
+        .btn-outline:hover {
+            border-color: var(--primary);
+            background: rgba(99, 102, 241, 0.1);
+        }
+        
+        .btn-group {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 20px;
+        }
+        
+        /* Preset Cards */
+        .presets {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .preset-btn {
+            padding: 10px;
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 12px;
+            background: rgba(255,255,255,0.03);
+            color: #cbd5e1;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 0.85em;
+            text-align: center;
+        }
+        
+        .preset-btn:hover, .preset-btn.active {
+            background: linear-gradient(135deg, rgba(99,102,241,0.3), rgba(236,72,153,0.3));
+            border-color: var(--primary);
+            color: #fff;
+            transform: scale(1.05);
+        }
+        
+        /* Tabs */
+        .tabs {
+            display: flex;
+            gap: 5px;
+            margin-bottom: 20px;
+            background: rgba(255,255,255,0.05);
+            border-radius: 12px;
+            padding: 5px;
+        }
+        
+        .tab {
+            flex: 1;
+            padding: 10px;
+            border: none;
+            background: transparent;
+            color: #94a3b8;
+            border-radius: 8px;
+            cursor: pointer;
+            font-family: 'Poppins', sans-serif;
+            font-weight: 500;
+            font-size: 0.85em;
+            transition: all 0.3s;
+        }
+        
+        .tab.active, .tab:hover {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        /* Decoration Options */
+        .deco-options {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+        }
+        
+        .deco-option {
+            aspect-ratio: 1;
+            border: 2px solid rgba(255,255,255,0.1);
+            border-radius: 12px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5em;
+            transition: all 0.3s;
+            background: rgba(255,255,255,0.03);
+        }
+        
+        .deco-option:hover, .deco-option.selected {
+            border-color: var(--primary);
+            background: rgba(99, 102, 241, 0.2);
+            transform: scale(1.1);
+        }
+        
+        /* Card Preview Area */
+        .preview-area {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 25px;
+        }
+        
+        .card-container {
+            perspective: 1000px;
+            width: 100%;
+            display: flex;
+            justify-content: center;
+        }
+        
+        /* THE CARD */
+        #eventCard {
+            width: 500px;
+            min-height: 700px;
+            background: linear-gradient(135deg, #1e1b4b, #312e81);
+            border-radius: 24px;
+            padding: 40px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 25px 80px rgba(0,0,0,0.5);
+            transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+            transform-style: preserve-3d;
+        }
+        
+        #eventCard:hover {
+            transform: rotateY(5deg) rotateX(5deg) translateY(-10px);
+            box-shadow: 0 35px 100px rgba(99, 102, 241, 0.3);
+        }
+        
+        /* Card decorations */
+        .card-deco {
+            position: absolute;
+            pointer-events: none;
+        }
+        
+        .deco-circle {
+            width: 300px; height: 300px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(99,102,241,0.3) 0%, transparent 70%);
+            top: -100px; right: -100px;
+        }
+        
+        .deco-circle-2 {
+            width: 200px; height: 200px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(236,72,153,0.2) 0%, transparent 70%);
+            bottom: -50px; left: -50px;
+        }
+        
+        .deco-line {
+            width: 100%; height: 2px;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            top: 50%;
+        }
+        
+        .card-content {
+            position: relative;
+            z-index: 2;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            height: 100%;
+            justify-content: space-between;
+        }
+        
+        .card-icon {
+            font-size: 4em;
+            margin-bottom: 20px;
+            animation: bounce 2s infinite;
+        }
+        
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+        
+        .card-event-type {
+            font-size: 0.9em;
+            text-transform: uppercase;
+            letter-spacing: 4px;
+            color: rgba(255,255,255,0.7);
+            margin-bottom: 10px;
+        }
+        
+        .card-title {
+            font-family: 'Great Vibes', cursive;
+            font-size: 3.5em;
+            color: #fff;
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+        
+        .card-message {
+            font-size: 1.1em;
+            line-height: 1.8;
+            color: rgba(255,255,255,0.85);
+            margin: 20px 0;
+            padding: 0 10px;
+        }
+        
+        .card-details {
+            width: 100%;
+            margin: 20px 0;
+        }
+        
+        .detail-item {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin: 12px 0;
+            font-size: 1em;
+            color: rgba(255,255,255,0.8);
+        }
+        
+        .detail-item i {
+            color: var(--accent);
+            width: 20px;
+        }
+        
+        .card-footer {
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid rgba(255,255,255,0.1);
+            width: 100%;
+        }
+        
+        .card-host {
+            font-size: 0.9em;
+            color: rgba(255,255,255,0.6);
+        }
+        
+        .card-host-name {
+            font-family: 'Dancing Script', cursive;
+            font-size: 1.8em;
+            color: #fff;
+            margin-top: 5px;
+        }
+        
+        /* Neon effect option */
+        .neon-text {
+            text-shadow: 0 0 10px currentColor, 0 0 20px currentColor, 0 0 40px currentColor;
+        }
+        
+        .neon-border {
+            box-shadow: 0 0 20px var(--primary), inset 0 0 20px rgba(99,102,241,0.2);
+        }
+        
+        /* Glitter effect */
+        .glitter {
+            position: absolute;
+            width: 4px; height: 4px;
+            background: #fff;
+            border-radius: 50%;
+            animation: glitter 2s infinite;
+        }
+        
+        @keyframes glitter {
+            0%, 100% { opacity: 0; transform: scale(0); }
+            50% { opacity: 1; transform: scale(1); }
+        }
+        
+        /* Confetti */
+        .confetti-piece {
+            position: absolute;
+            width: 10px; height: 10px;
+            animation: confetti-fall 3s infinite linear;
+        }
+        
+        @keyframes confetti-fall {
+            0% { transform: translateY(-100%) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(700px) rotate(720deg); opacity: 0; }
+        }
+        
+        /* QR Code placeholder */
+        .qr-placeholder {
+            width: 80px; height: 80px;
+            background: rgba(255,255,255,0.9);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 15px auto 0;
+        }
+        
+        .qr-placeholder i {
+            color: #333;
+            font-size: 2em;
+        }
+        
+        /* Action buttons */
+        .actions {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        
+        /* Responsive */
+        @media (max-width: 1200px) {
+            .main-container {
+                grid-template-columns: 1fr;
+            }
+            #eventCard {
+                width: 100%;
+                max-width: 450px;
+            }
+        }
+        
+        @media (max-width: 600px) {
+            .header h1 { font-size: 2em; }
+            #eventCard { min-height: 600px; padding: 25px; }
+            .card-title { font-size: 2.5em; }
+            .form-row { grid-template-columns: 1fr; }
+        }
+        
+        /* Loading */
+        .loading-overlay {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(15, 23, 42, 0.9);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            flex-direction: column;
+            gap: 20px;
+        }
+        
+        .loading-overlay.show {
+            display: flex;
+        }
+        
+        .spinner {
+            width: 60px; height: 60px;
+            border: 4px solid rgba(99,102,241,0.2);
+            border-top-color: var(--primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        /* Template gallery */
+        .template-gallery {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin-top: 15px;
+        }
+        
+        .template-item {
+            aspect-ratio: 3/4;
+            border-radius: 12px;
+            cursor: pointer;
+            overflow: hidden;
+            position: relative;
+            border: 2px solid transparent;
+            transition: all 0.3s;
+        }
+        
+        .template-item:hover {
+            border-color: var(--primary);
+            transform: scale(1.05);
+        }
+        
+        .template-item img {
+            width: 100%; height: 100%;
+            object-fit: cover;
+        }
+        
+        .template-label {
+            position: absolute;
+            bottom: 0;
+            left: 0; right: 0;
+            background: linear-gradient(transparent, rgba(0,0,0,0.8));
+            padding: 20px 10px 10px;
+            font-size: 0.8em;
+            text-align: center;
+        }
+        
+        /* Toggle switch */
+        .toggle-group {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 0;
+        }
+        
+        .toggle-switch {
+            position: relative;
+            width: 50px;
+            height: 26px;
+        }
+        
+        .toggle-switch input {
+            opacity: 0;
+            width: 0; height: 0;
+        }
+        
+        .toggle-slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(255,255,255,0.1);
+            border-radius: 26px;
+            transition: 0.3s;
+        }
+        
+        .toggle-slider:before {
+            content: "";
+            position: absolute;
+            height: 20px; width: 20px;
+            left: 3px; bottom: 3px;
+            background: white;
+            border-radius: 50%;
+            transition: 0.3s;
+        }
+        
+        input:checked + .toggle-slider {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+        }
+        
+        input:checked + .toggle-slider:before {
+            transform: translateX(24px);
+        }
+        
+        /* Image upload */
+        .image-upload {
+            border: 2px dashed rgba(255,255,255,0.2);
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .image-upload:hover {
+            border-color: var(--primary);
+            background: rgba(99,102,241,0.05);
+        }
+        
+        .image-upload img {
+            max-width: 100%;
+            max-height: 150px;
+            border-radius: 8px;
+            display: none;
+        }
+        
+        .image-upload.has-image img {
+            display: block;
+            margin: 0 auto;
+        }
+        
+        .image-upload.has-image .upload-text {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <!-- Particles Background -->
+    <div class="particles" id="particles"></div>
+    
+    <!-- Loading Overlay -->
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="spinner"></div>
+        <p>Inatengeneza kadi yako...</p>
+    </div>
+    
+    <!-- Header -->
+    <div class="header">
+        <h1>🎨 Event Card Studio</h1>
+        <p>Tengeneza kadi za sherehe zenye mvuto na kisasa</p>
+    </div>
+    
+    <div class="main-container">
+        <!-- LEFT PANEL: Controls -->
+        <div class="left-panel">
+            <!-- Event Type Selection -->
+            <div class="panel" style="margin-bottom: 20px;">
+                <div class="panel-title">
+                    <i class="fas fa-calendar-star"></i>
+                    Aina ya Sherehe
+                </div>
+                
+                <div class="presets" id="eventPresets">
+                    <div class="preset-btn active" data-event="Harusi" data-icon="💍" data-theme="romance">
+                        💍 Harusi
+                    </div>
+                    <div class="preset-btn" data-event="Birthday" data-icon="🎂" data-theme="party">
+                        🎂 Birthday
+                    </div>
+                    <div class="preset-btn" data-event="Graduation" data-icon="🎓" data-theme="achievement">
+                        🎓 Graduation
+                    </div>
+                    <div class="preset-btn" data-event="Baby Shower" data-icon="🍼" data-theme="soft">
+                        🍼 Baby Shower
+                    </div>
+                    <div class="preset-btn" data-event="Send-off" data-icon="✈️" data-theme="travel">
+                        ✈️ Send-off
+                    </div>
+                    <div class="preset-btn" data-event="Anniversary" data-icon="💕" data-theme="romance">
+                        💕 Anniversary
+                    </div>
+                    <div class="preset-btn" data-event="House Warming" data-icon="🏠" data-theme="warm">
+                        🏠 House Warming
+                    </div>
+                    <div class="preset-btn" data-event="Custom" data-icon="🎉" data-theme="party">
+                        ✏️ Nyingine...
+                    </div>
+                </div>
+                
+                <div class="form-group" id="customEventGroup" style="display:none;">
+                    <label>Andika Aina ya Sherehe Yako</label>
+                    <input type="text" id="customEventType" placeholder="Mfano: Uzinduzi wa Biashara">
+                </div>
+            </div>
+            
+            <!-- Design Studio -->
+            <div class="panel">
+                <div class="panel-title">
+                    <i class="fas fa-paint-brush"></i>
+                    Design Studio
+                </div>
+                
+                <div class="tabs">
+                    <button class="tab active" onclick="switchTab('content')">📝 Maudhui</button>
+                    <button class="tab" onclick="switchTab('style')">🎨 Style</button>
+                    <button class="tab" onclick="switchTab('effects')">✨ Effects</button>
+                </div>
+                
+                <!-- Content Tab -->
+                <div class="tab-content active" id="tab-content">
+                    <div class="form-group">
+                        <label>Kichwa Kikuu (Title)</label>
+                        <input type="text" id="cardTitle" value="You're Invited!" placeholder="Mfano: Karibu kwenye Harusi Yetu">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Ujumbe wa Kadi</label>
+                        <textarea id="cardMessage" placeholder="Andika ujumbe wako hapa...">Tunakualika kwa furaha kushiriki nasi katika siku hii muhimu ya maisha yetu. Tukio litakuwa la kipekee na la kukumbukwa!</textarea>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Tarehe</label>
+                            <input type="date" id="eventDate">
+                        </div>
+                        <div class="form-group">
+                            <label>Muda</label>
+                            <input type="time" id="eventTime" value="18:00">
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Mahali</label>
+                        <input type="text" id="eventLocation" placeholder="Mfano: Hoteli ya Serena, Dar es Salaam" value="Serena Hotel, Dar es Salaam">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Jina la Mwenye Sherehe</label>
+                        <input type="text" id="hostName" placeholder="Mfano: John & Mary" value="John & Mary">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Picha ya Mgeni (hiari)</label>
+                        <div class="image-upload" onclick="document.getElementById('guestImage').click()">
+                            <input type="file" id="guestImage" accept="image/*" style="display:none;" onchange="previewGuestImage(event)">
+                            <div class="upload-text">
+                                <i class="fas fa-camera" style="font-size: 1.5em; margin-bottom: 8px; display: block;"></i>
+                                Bonyeza kupakia picha
+                            </div>
+                            <img id="guestImagePreview" alt="Guest">
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Style Tab -->
+                <div class="tab-content" id="tab-style">
+                    <div class="form-group">
+                        <label>Font ya Kichwa</label>
+                        <select id="titleFont">
+                            <option value="'Great Vibes', cursive">Great Vibes (Elegant)</option>
+                            <option value="'Dancing Script', cursive">Dancing Script</option>
+                            <option value="'Playfair Display', serif">Playfair Display (Classic)</option>
+                            <option value="'Bebas Neue', sans-serif">Bebas Neue (Bold)</option>
+                            <option value="'Cinzel', serif">Cinzel (Royal)</option>
+                            <option value="'Orbitron', sans-serif">Orbitron (Tech)</option>
+                            <option value="'Pacifico', cursive">Pacifico (Fun)</option>
+                            <option value="'Montserrat', sans-serif">Montserrat (Modern)</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Font ya Ujumbe</label>
+                        <select id="messageFont">
+                            <option value="'Poppins', sans-serif">Poppins (Clean)</option>
+                            <option value="'Montserrat', sans-serif">Montserrat</option>
+                            <option value="'Playfair Display', serif">Playfair Display</option>
+                            <option value="'Dancing Script', cursive">Dancing Script</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Rangi ya Mwangilio 1</label>
+                            <div class="color-picker-group">
+                                <input type="color" id="bgColor1" value="#1e1b4b">
+                                <span id="bgColor1Val">#1e1b4b</span>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Rangi ya Mwangilio 2</label>
+                            <div class="color-picker-group">
+                                <input type="color" id="bgColor2" value="#312e81">
+                                <span id="bgColor2Val">#312e81</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Rangi ya Maandishi</label>
+                        <div class="color-picker-group">
+                            <input type="color" id="textColor" value="#ffffff">
+                            <span id="textColorVal">#ffffff</span>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Rangi ya Accent</label>
+                        <div class="color-picker-group">
+                            <input type="color" id="accentColor" value="#06b6d4">
+                            <span id="accentColorVal">#06b6d4</span>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Border Radius</label>
+                        <input type="range" id="borderRadius" min="0" max="50" value="24">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Padding</label>
+                        <input type="range" id="cardPadding" min="20" max="60" value="40">
+                    </div>
+                </div>
+                
+                <!-- Effects Tab -->
+                <div class="tab-content" id="tab-effects">
+                    <div class="toggle-group">
+                        <span>🌟 Neon Glow</span>
+                        <label class="toggle-switch">
+                            <input type="checkbox" id="neonEffect" onchange="updateCard()">
+                            <span class="toggle-slider"></span>
+                        </label>
+                    </div>
+                    
+                    <div class="toggle-group">
+                        <span>✨ Glitter Animation</span>
+                        <label class="toggle-switch">
+                            <input type="checkbox" id="glitterEffect" onchange="updateCard()">
+                            <span class="toggle-slider"></span>
+                        </label>
+                    </div>
+                    
+                    <div class="toggle-group">
+                        <span>🎊 Confetti</span>
+                        <label class="toggle-switch">
+                            <input type="checkbox" id="confettiEffect" onchange="updateCard()">
+                            <span class="toggle-slider"></span>
+                        </label>
+                    </div>
+                    
+                    <div class="toggle-group">
+                        <span>🔮 Glassmorphism</span>
+                        <label class="toggle-switch">
+                            <input type="checkbox" id="glassEffect" onchange="updateCard()">
+                            <span class="toggle-slider"></span>
+                        </label>
+                    </div>
+                    
+                    <div class="toggle-group">
+                        <span>🖼️ Picha ya Background</span>
+                        <label class="toggle-switch">
+                            <input type="checkbox" id="bgImageToggle" onchange="toggleBgImage()">
+                            <span class="toggle-slider"></span>
+                        </label>
+                    </div>
+                    
+                    <div class="form-group" id="bgImageGroup" style="display:none;">
+                        <div class="image-upload" onclick="document.getElementById('bgImageInput').click()">
+                            <input type="file" id="bgImageInput" accept="image/*" style="display:none;" onchange="previewBgImage(event)">
+                            <div class="upload-text">
+                                <i class="fas fa-image" style="font-size: 1.5em; margin-bottom: 8px; display: block;"></i>
+                                Chagua picha ya background
+                            </div>
+                            <img id="bgImagePreview" alt="Background">
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Mapambo ya Kadi</label>
+                        <div class="deco-options" id="decoOptions">
+                            <div class="deco-option selected" data-deco="circles" title="Mduara">🔵</div>
+                            <div class="deco-option" data-deco="stars" title="Nyota">⭐</div>
+                            <div class="deco-option" data-deco="hearts" title="Mioyo">❤️</div>
+                            <div class="deco-option" data-deco="flowers" title="Maua">🌸</div>
+                            <div class="deco-option" data-deco="geometric" title="Geometric">🔷</div>
+                            <div class="deco-option" data-deco="none" title="Hakuna">⛔</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="btn-group">
+                    <button class="btn btn-primary" onclick="applyDesign()">
+                        <i class="fas fa-magic"></i> Tekeleza Design
+                    </button>
+                    <button class="btn btn-outline" onclick="resetDesign()">
+                        <i class="fas fa-undo"></i> Rejesha
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- RIGHT PANEL: Preview -->
+        <div class="preview-area">
+            <div class="panel" style="width: 100%;">
+                <div class="panel-title">
+                    <i class="fas fa-eye"></i>
+                    Hakiki Kadi Yako
+                </div>
+                
+                <div class="card-container">
+                    <div id="eventCard">
+                        <div class="card-deco deco-circle"></div>
+                        <div class="card-deco deco-circle-2"></div>
+                        
+                        <div id="glitterContainer"></div>
+                        <div id="confettiContainer"></div>
+                        
+                        <div class="card-content">
+                            <div>
+                                <div class="card-icon" id="cardIcon">💍</div>
+                                <div class="card-event-type" id="cardEventType">HARUSI</div>
+                                <div class="card-title" id="cardTitleDisplay">You're Invited!</div>
+                                
+                                <div id="guestImageContainer" style="display:none; margin: 15px 0;">
+                                    <img id="cardGuestImage" style="width: 120px; height: 120px; border-radius: 50%; object-fit: cover; border: 4px solid rgba(255,255,255,0.3); box-shadow: 0 4px 20px rgba(0,0,0,0.3);">
+                                </div>
+                            </div>
+                            
+                            <div class="card-message" id="cardMessageDisplay">
+                                Tunakualika kwa furaha kushiriki nasi katika siku hii muhimu ya maisha yetu.
+                            </div>
+                            
+                            <div class="card-details">
+                                <div class="detail-item">
+                                    <i class="fas fa-calendar"></i>
+                                    <span id="cardDate">---</span>
+                                </div>
+                                <div class="detail-item">
+                                    <i class="fas fa-clock"></i>
+                                    <span id="cardTime">18:00</span>
+                                </div>
+                                <div class="detail-item">
+                                    <i class="fas fa-map-marker-alt"></i>
+                                    <span id="cardLocation">Serena Hotel, Dar es Salaam</span>
+                                </div>
+                            </div>
+                            
+                            <div class="card-footer">
+                                <div class="card-host">Hosted by</div>
+                                <div class="card-host-name" id="cardHostName">John & Mary</div>
+                                <div class="qr-placeholder">
+                                    <i class="fas fa-qrcode"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="actions" style="margin-top: 25px;">
+                    <button class="btn btn-success" onclick="downloadCard('png')">
+                        <i class="fas fa-download"></i> Pakua PNG
+                    </button>
+                    <button class="btn btn-success" onclick="downloadCard('pdf')">
+                        <i class="fas fa-file-pdf"></i> Pakua PDF
+                    </button>
+                    <button class="btn btn-primary" onclick="shareCard()">
+                        <i class="fas fa-share-alt"></i> Shiriki
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // Initialize particles
+        function createParticles() {
+            const container = document.getElementById('particles');
+            for (let i = 0; i < 30; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.animationDelay = Math.random() * 15 + 's';
+                particle.style.animationDuration = (10 + Math.random() * 10) + 's';
+                container.appendChild(particle);
+            }
+        }
+        createParticles();
+        
+        // Theme presets
+        const themes = {
+            romance: { bg1: '#4a1c40', bg2: '#8b2355', accent: '#ff6b9d', text: '#ffffff' },
+            party: { bg1: '#1e1b4b', bg2: '#312e81', accent: '#06b6d4', text: '#ffffff' },
+            achievement: { bg1: '#0f172a', bg2: '#1e293b', accent: '#fbbf24', text: '#ffffff' },
+            soft: { bg1: '#fce7f3', bg2: '#fdf2f8', accent: '#ec4899', text: '#831843' },
+            travel: { bg1: '#0c4a6e', bg2: '#075985', accent: '#38bdf8', text: '#ffffff' },
+            warm: { bg1: '#7c2d12', bg2: '#9a3412', accent: '#fb923c', text: '#ffffff' }
+        };
+        
+        // Event presets click handler
+        document.querySelectorAll('.preset-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+                
+                const eventType = this.dataset.event;
+                const icon = this.dataset.icon;
+                const theme = this.dataset.theme;
+                
+                if (eventType === 'Custom') {
+                    document.getElementById('customEventGroup').style.display = 'block';
+                    document.getElementById('customEventType').focus();
+                } else {
+                    document.getElementById('customEventGroup').style.display = 'none';
+                    applyTheme(theme);
+                    document.getElementById('cardEventType').textContent = eventType.toUpperCase();
+                    document.getElementById('cardIcon').textContent = icon;
+                    
+                    // Auto-set appropriate title
+                    const titles = {
+                        'Harusi': 'Karibu kwenye Harusi Yetu!',
+                        'Birthday': 'Happy Birthday!',
+                        'Graduation': 'Congratulations Graduate!',
+                        'Baby Shower': 'Baby Shower Celebration',
+                        'Send-off': 'Bon Voyage!',
+                        'Anniversary': 'Happy Anniversary!',
+                        'House Warming': 'Karibu Nyumbani!'
+                    };
+                    if (titles[eventType]) {
+                        document.getElementById('cardTitle').value = titles[eventType];
+                    }
+                }
+                updateCard();
+            });
+        });
+        
+        // Custom event type
+        document.getElementById('customEventType').addEventListener('input', function() {
+            document.getElementById('cardEventType').textContent = this.value.toUpperCase();
+        });
+        
+        // Apply theme
+        function applyTheme(themeName) {
+            const t = themes[themeName] || themes.party;
+            document.getElementById('bgColor1').value = t.bg1;
+            document.getElementById('bgColor2').value = t.bg2;
+            document.getElementById('accentColor').value = t.accent;
+            document.getElementById('textColor').value = t.text;
+            updateColorLabels();
+        }
+        
+        // Tab switching
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+            
+            event.target.classList.add('active');
+            document.getElementById('tab-' + tabName).classList.add('active');
+        }
+        
+        // Decoration options
+        document.querySelectorAll('.deco-option').forEach(opt => {
+            opt.addEventListener('click', function() {
+                document.querySelectorAll('.deco-option').forEach(o => o.classList.remove('selected'));
+                this.classList.add('selected');
+                updateDecorations(this.dataset.deco);
+            });
+        });
+        
+        function updateDecorations(deco) {
+            const card = document.getElementById('eventCard');
+            // Remove existing decorations
+            card.querySelectorAll('.card-deco').forEach(d => d.remove());
+            
+            if (deco === 'none') return;
+            
+            const decos = {
+                circles: `<div class="card-deco deco-circle"></div><div class="card-deco deco-circle-2"></div>`,
+                stars: `<div class="card-deco" style="top:20px;left:20px;font-size:2em;opacity:0.3;">⭐</div>
+                        <div class="card-deco" style="top:60px;right:30px;font-size:1.5em;opacity:0.3;">✨</div>
+                        <div class="card-deco" style="bottom:100px;left:30px;font-size:2em;opacity:0.3;">⭐</div>`,
+                hearts: `<div class="card-deco" style="top:30px;right:40px;font-size:2em;opacity:0.2;">💖</div>
+                         <div class="card-deco" style="bottom:150px;left:40px;font-size:1.5em;opacity:0.2;">💕</div>
+                         <div class="card-deco" style="top:100px;left:20px;font-size:1.8em;opacity:0.2;">💗</div>`,
+                flowers: `<div class="card-deco" style="top:20px;right:20px;font-size:2.5em;opacity:0.2;">🌸</div>
+                          <div class="card-deco" style="bottom:100px;left:20px;font-size:2em;opacity:0.2;">🌺</div>
+                          <div class="card-deco" style="top:50%;right:10px;font-size:1.8em;opacity:0.2;">🌷</div>`,
+                geometric: `<div class="card-deco" style="top:20px;right:20px;width:80px;height:80px;border:2px solid rgba(255,255,255,0.1);border-radius:12px;transform:rotate(15deg);"></div>
+                            <div class="card-deco" style="bottom:80px;left:20px;width:60px;height:60px;border:2px solid rgba(255,255,255,0.1);border-radius:50%;"></div>`
+            };
+            
+            card.insertAdjacentHTML('afterbegin', decos[deco] || decos.circles);
+        }
+        
+        // Update card content
+        function updateCard() {
+            const title = document.getElementById('cardTitle').value;
+            const message = document.getElementById('cardMessage').value;
+            const date = document.getElementById('eventDate').value;
+            const time = document.getElementById('eventTime').value;
+            const location = document.getElementById('eventLocation').value;
+            const host = document.getElementById('hostName').value;
+            
+            document.getElementById('cardTitleDisplay').textContent = title || 'You\'re Invited!';
+            document.getElementById('cardMessageDisplay').textContent = message || 'Karibu kwenye sherehe yetu!';
+            document.getElementById('cardDate').textContent = date ? formatDate(date) : '---';
+            document.getElementById('cardTime').textContent = time || '---';
+            document.getElementById('cardLocation').textContent = location || '---';
+            document.getElementById('cardHostName').textContent = host || '---';
+            
+            // Apply styles
+            const card = document.getElementById('eventCard');
+            const bg1 = document.getElementById('bgColor1').value;
+            const bg2 = document.getElementById('bgColor2').value;
+            const textColor = document.getElementById('textColor').value;
+            const accent = document.getElementById('accentColor').value;
+            const radius = document.getElementById('borderRadius').value;
+            const padding = document.getElementById('cardPadding').value;
+            
+            card.style.background = `linear-gradient(135deg, ${bg1}, ${bg2})`;
+            card.style.borderRadius = radius + 'px';
+            card.style.padding = padding + 'px';
+            card.style.color = textColor;
+            
+            // Update text colors
+            card.querySelectorAll('.card-event-type, .card-message, .detail-item, .card-host').forEach(el => {
+                el.style.color = textColor;
+                el.style.opacity = '0.85';
+            });
+            document.getElementById('cardTitleDisplay').style.color = textColor;
+            document.getElementById('cardHostName').style.color = textColor;
+            
+            // Accent color
+            card.querySelectorAll('.detail-item i').forEach(el => {
+                el.style.color = accent;
+            });
+            
+            // Fonts
+            document.getElementById('cardTitleDisplay').style.fontFamily = document.getElementById('titleFont').value;
+            document.getElementById('cardMessageDisplay').style.fontFamily = document.getElementById('messageFont').value;
+            
+            // Effects
+            const neon = document.getElementById('neonEffect').checked;
+            const glass = document.getElementById('glassEffect').checked;
+            
+            if (neon) {
+                document.getElementById('cardTitleDisplay').classList.add('neon-text');
+                card.classList.add('neon-border');
+            } else {
+                document.getElementById('cardTitleDisplay').classList.remove('neon-text');
+                card.classList.remove('neon-border');
+            }
+            
+            if (glass) {
+                card.style.background = `linear-gradient(135deg, ${bg1}cc, ${bg2}cc)`;
+                card.style.backdropFilter = 'blur(10px)';
+            } else {
+                card.style.backdropFilter = 'none';
+            }
+            
+            // Glitter
+            const glitter = document.getElementById('glitterEffect').checked;
+            const glitterContainer = document.getElementById('glitterContainer');
+            glitterContainer.innerHTML = '';
+            if (glitter) {
+                for (let i = 0; i < 15; i++) {
+                    const g = document.createElement('div');
+                    g.className = 'glitter';
+                    g.style.left = Math.random() * 100 + '%';
+                    g.style.top = Math.random() * 100 + '%';
+                    g.style.animationDelay = Math.random() * 2 + 's';
+                    g.style.animationDuration = (1 + Math.random() * 2) + 's';
+                    glitterContainer.appendChild(g);
+                }
+            }
+            
+            // Confetti
+            const confetti = document.getElementById('confettiEffect').checked;
+            const confettiContainer = document.getElementById('confettiContainer');
+            confettiContainer.innerHTML = '';
+            if (confetti) {
+                const colors = ['#ff6b6b', '#4ecdc4', '#45b7d1', '#f9ca24', '#f0932b', '#eb4d4b', '#6c5ce7'];
+                for (let i = 0; i < 20; i++) {
+                    const c = document.createElement('div');
+                    c.className = 'confetti-piece';
+                    c.style.left = Math.random() * 100 + '%';
+                    c.style.background = colors[Math.floor(Math.random() * colors.length)];
+                    c.style.animationDelay = Math.random() * 3 + 's';
+                    c.style.animationDuration = (2 + Math.random() * 2) + 's';
+                    c.style.borderRadius = Math.random() > 0.5 ? '50%' : '0';
+                    confettiContainer.appendChild(c);
+                }
+            }
+        }
+        
+        // Format date
+        function formatDate(dateStr) {
+            const date = new Date(dateStr);
+            const months = ['Januari', 'Februari', 'Machi', 'Aprili', 'Mei', 'Juni', 
+                          'Julai', 'Agosti', 'Septemba', 'Oktoba', 'Novemba', 'Desemba'];
+            const days = ['Jumapili', 'Jumatatu', 'Jumanne', 'Jumatano', 'Alhamisi', 'Ijumaa', 'Jumamosi'];
+            return `${days[date.getDay()]}, ${date.getDate()} ${months[date.getMonth()]} ${date.getFullYear()}`;
+        }
+        
+        // Color picker labels
+        function updateColorLabels() {
+            document.getElementById('bgColor1Val').textContent = document.getElementById('bgColor1').value;
+            document.getElementById('bgColor2Val').textContent = document.getElementById('bgColor2').value;
+            document.getElementById('textColorVal').textContent = document.getElementById('textColor').value;
+            document.getElementById('accentColorVal').textContent = document.getElementById('accentColor').value;
+        }
+        
+        ['bgColor1', 'bgColor2', 'textColor', 'accentColor'].forEach(id => {
+            document.getElementById(id).addEventListener('input', updateColorLabels);
+        });
+        
+        // Image previews
+        function previewGuestImage(event) {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    document.getElementById('guestImagePreview').src = e.target.result;
+                    document.getElementById('guestImagePreview').style.display = 'block';
+                    document.querySelector('.image-upload').classList.add('has-image');
+                    
+                    document.getElementById('cardGuestImage').src = e.target.result;
+                    document.getElementById('guestImageContainer').style.display = 'block';
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+        
+        function toggleBgImage() {
+            const show = document.getElementById('bgImageToggle').checked;
+            document.getElementById('bgImageGroup').style.display = show ? 'block' : 'none';
+        }
+        
+        function previewBgImage(event) {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    document.getElementById('bgImagePreview').src = e.target.result;
+                    document.getElementById('bgImagePreview').style.display = 'block';
+                    document.querySelectorAll('.image-upload')[1].classList.add('has-image');
+                    
+                    document.getElementById('eventCard').style.background = `url(${e.target.result}) center/cover no-repeat`;
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+        
+        // Apply design button
+        function applyDesign() {
+            updateCard();
+            // Visual feedback
+            const card = document.getElementById('eventCard');
+            card.style.transform = 'scale(0.95)';
+            setTimeout(() => {
+                card.style.transform = '';
+            }, 200);
+        }
+        
+        // Reset design
+        function resetDesign() {
+            document.getElementById('cardTitle').value = "You're Invited!";
+            document.getElementById('cardMessage').value = "Tunakualika kwa furaha kushiriki nasi katika siku hii muhimu ya maisha yetu. Tukio litakuwa la kipekee na la kukumbukwa!";
+            document.getElementById('eventDate').value = '';
+            document.getElementById('eventTime').value = '18:00';
+            document.getElementById('eventLocation').value = 'Serena Hotel, Dar es Salaam';
+            document.getElementById('hostName').value = 'John & Mary';
+            
+            applyTheme('party');
+            document.getElementById('neonEffect').checked = false;
+            document.getElementById('glitterEffect').checked = false;
+            document.getElementById('confettiEffect').checked = false;
+            document.getElementById('glassEffect').checked = false;
+            document.getElementById('bgImageToggle').checked = false;
+            
+            updateCard();
+        }
+        
+        // Download card
+        async function downloadCard(format) {
+            const overlay = document.getElementById('loadingOverlay');
+            overlay.classList.add('show');
+            
+            const card = document.getElementById('eventCard');
+            const title = document.getElementById('cardTitle').value.replace(/\s+/g, '_') || 'Event_Card';
+            
+            try {
+                // Temporarily remove hover effects
+                const originalTransform = card.style.transform;
+                card.style.transform = 'none';
+                
+                const canvas = await html2canvas(card, {
+                    scale: 3,
+                    useCORS: true,
+                    allowTaint: true,
+                    backgroundColor: null,
+                    logging: false
+                });
+                
+                card.style.transform = originalTransform;
+                
+                if (format === 'png') {
+                    const link = document.createElement('a');
+                    link.download = `Kadi_${title}_${new Date().getFullYear()}.png`;
+                    link.href = canvas.toDataURL('image/png');
+                    link.click();
+                } else if (format === 'pdf') {
+                    const { jsPDF } = window.jspdf;
+                    const pdf = new jsPDF({
+                        orientation: 'portrait',
+                        unit: 'mm',
+                        format: 'a4'
+                    });
+                    
+                    const imgData = canvas.toDataURL('image/png');
+                    const pageWidth = pdf.internal.pageSize.getWidth();
+                    const pageHeight = pdf.internal.pageSize.getHeight();
+                    const imgWidth = pageWidth - 40;
+                    const imgHeight = (canvas.height * imgWidth) / canvas.width;
+                    const y = (pageHeight - imgHeight) / 2;
+                    
+                    pdf.addImage(imgData, 'PNG', 20, y > 0 ? y : 20, imgWidth, imgHeight);
+                    pdf.save(`Kadi_${title}_${new Date().getFullYear()}.pdf`);
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                alert('Kuna hitilafu! Jaribu tena.');
+            } finally {
+                overlay.classList.remove('show');
+            }
+        }
+        
+        // Share card
+        async function shareCard() {
+            const card = document.getElementById('eventCard');
+            
+            try {
+                const canvas = await html2canvas(card, { scale: 2 });
+                canvas.toBlob(async (blob) => {
+                    const file = new File([blob], 'event-card.png', { type: 'image/png' });
+                    
+                    if (navigator.share && navigator.canShare({ files: [file] })) {
+                        await navigator.share({
+                            title: 'Event Card',
+                            text: 'Angalia kadi hii ya sherehe!',
+                            files: [file]
+                        });
+                    } else {
+                        // Fallback: copy image to clipboard
+                        try {
+                            await navigator.clipboard.write([
+                                new ClipboardItem({ 'image/png': blob })
+                            ]);
+                            alert('Picha imekopwa! Unaweza kuipaste mahali popote.');
+                        } catch (e) {
+                            alert('Sharing haifanyi kati kwenye kifaa hiki. Pakua kadi badala yake.');
+                        }
+                    }
+                });
+            } catch (error) {
+                alert('Kuna hitilafu! Jaribu tena.');
+            }
+        }
+        
+        // Live update on input
+        document.querySelectorAll('#cardTitle, #cardMessage, #eventDate, #eventTime, #eventLocation, #hostName, #customEventType').forEach(input => {
+            input.addEventListener('input', updateCard);
+        });
+        
+        document.querySelectorAll('#bgColor1, #bgColor2, #textColor, #accentColor, #borderRadius, #cardPadding, #titleFont, #messageFont').forEach(input => {
+            input.addEventListener('input', updateCard);
+        });
+        
+        // Initialize
+        updateColorLabels();
+        updateCard();
+        
+        // Set default date to 7 days from now
+        const defaultDate = new Date();
+        defaultDate.setDate(defaultDate.getDate() + 7);
+        document.getElementById('eventDate').valueAsDate = defaultDate;
+        updateCard();
+    </script>
+</body>
+</html>'''
+
+with open('/mnt/agents/output/event_card_studio.html', 'w', encoding='utf-8') as f:
+    f.write(html_code)
+
+print("✅ Event Card Studio imehifadhiwa!")
+print("\n" + "="*70)
+print("🎨 VIPENGELE VYA MFUMO WA KADI ZA SHEREHE")
+print("="*70)
+print("""
+1. 🎯 AINA ZA SHEREHE:
+   • 💍 Harusi    • 🎂 Birthday    • 🎓 Graduation
+   • 🍼 Baby Shower    • ✈️ Send-off    • 💕 Anniversary
+   • 🏠 House Warming    • ✏️ Custom (Andika yako mwenyewe)
+
+2. ✏️ DESIGN STUDIO (Wewe Mwenyewe Unaweza Kubadilisha):
+   ├─ 📝 Maudhui: Title, Ujumbe, Tarehe, Mahali, Mwenyeji
+   ├─ 🎨 Style: Rangi, Font, Border, Padding
+   └─ ✨ Effects: Neon, Glitter, Confetti, Glassmorphism
+
+3. 🖼️ PICHA:
+   • Unaweza kupakia picha ya mgeni (mwenye sherehe)
+   • Unaweza kupakia picha ya background
+
+4. 📥 DOWNLOAD:
+   • Pakua kama PNG (High Quality)
+   • Pakua kama PDF (A4 Format)
+   • Share kwenye mitandao ya kijamii
+
+5. 🎨 MAPAMBO YA KITEKNOLOJIA:
+   • 3D Hover Effects (card inageuka)
+   • Animated Background Particles
+   • Glassmorphism (translucent)
+   • Neon Glow Effects
+   • Glitter & Confetti Animations
+   • Gradient Backgrounds
+   • Responsive Design
+""")
